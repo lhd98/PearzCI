@@ -2,6 +2,17 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.18.0] - 2026-11-16
+
+### Added
+
+- `Upload Remote Content` stage for Android/WebGL: when the game repository has
+  `tools/upload-remote-content.sh`, Jenkins runs it with the
+  `pearz-cdn-upload` credential (`R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`)
+  after `Verify & Archive Artifact`, so remote Addressables bundles reach
+  Cloudflare R2 before the APK, Drive link or Telegram message. Games without
+  the script skip the stage.
+
 ## [0.17.2] - 2026-11-13
 
 ### Changed

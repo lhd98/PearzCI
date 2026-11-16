@@ -945,6 +945,39 @@ def call(Map config = [:]) {
                 }
             }
 
+            // Upload bundle Addressables remote (ServerData/<Target>/) lên
+            // Cloudflare R2 trước khi APK/link tới tay tester; thiếu bundle
+            // thì game kẹt chờ tải. Game tự cung cấp
+            // tools/upload-remote-content.sh ở gốc repo (rclone, chỉ copy
+            // thêm, không xoá). Game không có script thì bỏ qua để các game
+            // khác dùng chung pipeline không bị ảnh hưởng. Upload lỗi thì job
+            // đỏ ở đây, trước khi gửi APK hoặc Telegram.
+            stage('Upload Remote Content') {
+                when {
+                    expression {
+                        (isAndroid || isWebGL) &&
+                            fileExists('tools/upload-remote-content.sh')
+                    }
+                }
+                options { timeout(time: 30, unit: 'MINUTES') }
+                steps {
+                    script {
+                        String remoteContentTarget = isWebGL ? 'WebGL' : 'Android'
+                        // Credential 'pearz-cdn-upload': Username = R2 Access
+                        // Key ID, Password = Secret.
+                        withCredentials([
+                            usernamePassword(
+                                credentialsId: 'pearz-cdn-upload',
+                                usernameVariable: 'R2_ACCESS_KEY_ID',
+                                passwordVariable: 'R2_SECRET_ACCESS_KEY'
+                            )
+                        ]) {
+                            sh "bash tools/upload-remote-content.sh '${remoteContentTarget}'"
+                        }
+                    }
+                }
+            }
+
             // Cài APK vừa build lên máy Android qua adb (USB hoặc Wireless
             // debugging đã pair, adb tự kết nối qua mDNS). Không có máy nào
             // đang kết nối thì bỏ qua, build vẫn SUCCESS. Cài lỗi (sai chữ
