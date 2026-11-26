@@ -45,6 +45,15 @@ def upload(boolean isIos) {
         )
     }
 
+    if (isAndroid && env.SYMBOLS_FOUND == 'true' && fileExists(env.SYMBOLS_PATH)) {
+        if (!copyToDrive('SYMBOLS_PATH', 'DRIVE_SYMBOLS_PATH', true)) {
+            echo(
+                'Optional symbols.zip upload failed; ' +
+                'it is still archived in Jenkins.'
+            )
+        }
+    }
+
     sh '''
         set -eu
         "$RCLONE_EXE" lsjson \

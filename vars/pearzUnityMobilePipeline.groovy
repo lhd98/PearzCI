@@ -609,12 +609,26 @@ def call(Map config = [:]) {
                         // giữa các bản APK mà không bị Android chặn downgrade.
                         // AAB dùng bộ đếm riêng, không bị các APK test xen kẽ
                         // làm nhảy version code trên Google Play.
+                        // File symbols native (libil2cpp/libunity) Unity sinh
+                        // cạnh AAB/APK được đổi tên kèm version + version code
+                        // ở 'Verify & Archive Artifact' để tự giải stack crash.
+                        def outputBaseName = env.DRIVE_OUTPUT_FILE_NAME
+                            .replaceFirst(/\.[^.]+$/, '')
+                        env.SYMBOLS_FILE_NAME =
+                            "${outputBaseName}_v${androidVersionCode}-symbols.zip"
+                        env.SYMBOLS_PATH =
+                            "${env.WORKSPACE}/Builds/Android/${env.SYMBOLS_FILE_NAME}"
+                        env.DRIVE_SYMBOLS_PATH =
+                            "${env.DRIVE_DIRECTORY}/${env.SYMBOLS_FILE_NAME}"
+
                         withEnv([
                             "OUTPUT_PATH=${env.OUTPUT_PATH}",
                             "APP_VERSION=${ciAppVersion}",
                             "CI_BUILD_NUMBER=${env.ARTIFACT_BUILD_NUMBER}",
                             "ANDROID_VERSION_CODE=${androidVersionCode}",
                             "DEVELOPMENT_BUILD=${params.DEVELOPMENT_BUILD ?: false}",
+                            // Trống = mặc định (Public cho AAB không Development).
+                            "ANDROID_CREATE_SYMBOLS=${params.ANDROID_CREATE_SYMBOLS ?: ''}",
                             // Bundle ID is always sourced from Unity Project Settings.
                             'BUNDLE_IDENTIFIER='
                         ]) {
@@ -920,6 +934,7 @@ def call(Map config = [:]) {
                             pearzBuildMetadata.read()
                             env.BUILD_INFO_FOUND =
                                 pearzAndroid.ensureAndroidBuildInfo() ? 'true' : 'false'
+                            pearzAndroid.collectSymbols()
                         } else if (isIos) {
                             env.BUILD_INFO_FOUND =
                                 pearzIos.resolveIosBuildInfo() ? 'true' : 'false'
@@ -936,7 +951,7 @@ def call(Map config = [:]) {
                                 ? "Builds/iOS/${env.OUTPUT_FILE_NAME},Builds/iOS/${env.BUILD_INFO_FILE_NAME},Builds/iOS/build-metadata.json,Builds/iOS/unity-build.log,Builds/iOS/xcodebuild.log"
                                 // APK/AAB chỉ tồn tại tạm để upload Drive và
                                 // gửi Telegram; không archive lại trên Mac.
-                                : "Builds/Android/${env.BUILD_INFO_FILE_NAME},Builds/Android/build-metadata.json,Builds/Android/mapping.txt,Builds/Android/unity-build.log",
+                                : "Builds/Android/${env.BUILD_INFO_FILE_NAME},Builds/Android/build-metadata.json,Builds/Android/mapping.txt,Builds/Android/${env.SYMBOLS_FILE_NAME},Builds/Android/unity-build.log",
                             allowEmptyArchive: true,
                             fingerprint: true,
                             onlyIfSuccessful: true

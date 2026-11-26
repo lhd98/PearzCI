@@ -199,6 +199,16 @@ Common optional parameters:
   `DEVELOPMENT_BUILD`, `CLEAN_WORKSPACE`, `SEND_NOTIFICATIONS`,
   `TELEGRAM_SILENT`, `PROFILE_GRADLE`, and `ANDROID_INSTALL_TO_DEVICE`
 - String `ANDROID_DEVICE_SERIAL`
+- Optional Choice `ANDROID_CREATE_SYMBOLS`: empty (default), `Public`,
+  `Debugging`, or `Disabled`/`None`. Sets Unity's
+  `EditorUserBuildSettings.androidCreateSymbols`, which lives in the
+  uncommitted `Library` folder. When empty, Android App Bundles without
+  `DEVELOPMENT_BUILD` use `Public` and other builds keep the editor's current
+  value. The `*.symbols.zip` Unity writes next to the APK/AAB is renamed to
+  `<Name>_<version>_v<versionCode>-symbols.zip`, archived in Jenkins and
+  uploaded to the version's Drive folder, so native crash stacks
+  (`libil2cpp.so`, `libunity.so`) can be resolved with `llvm-addr2line` or
+  uploaded to Firebase Crashlytics / Google Play by whoever has access.
 - String `KEY_ALIAS_NAME` and `ANDROID_VERSION_CODE`
 - Password `KEYSTORE_PASSWORD` and `KEY_ALIAS_PASSWORD`
 - Optional String `KEYSTORE_PATH`, only to override the default

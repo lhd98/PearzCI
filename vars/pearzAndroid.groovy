@@ -86,6 +86,39 @@ export its own BUILD_INFO.txt file.
 
 // Project SDKs can supply their own BUILD_INFO.txt. Keep that report intact
 // while ensuring the compression field is present and reflects this CI build.
+// Unity (androidCreateSymbols khác Disabled) sinh *.symbols.zip cạnh APK/AAB.
+// Đổi tên thành SYMBOLS_FILE_NAME (kèm version + version code) để Jenkins
+// archive/Drive giữ lại, dùng cho llvm-addr2line hoặc gửi bên phát hành upload.
+// Không có file thì chỉ log: build không hỏng vì thiếu symbols.
+def collectSymbols() {
+    env.SYMBOLS_FOUND = 'false'
+    if (!env.SYMBOLS_PATH?.trim()) {
+        return false
+    }
+
+    def status = sh(
+        script: '''
+            set -eu
+            output_dir="$(dirname "$OUTPUT_PATH")"
+            source_file="$(ls -t "$output_dir"/*symbols.zip 2>/dev/null | grep -Fvx "$SYMBOLS_PATH" | head -n 1 || true)"
+            if [ -n "$source_file" ]; then
+                mv -f "$source_file" "$SYMBOLS_PATH"
+            fi
+            [ -f "$SYMBOLS_PATH" ]
+        ''',
+        returnStatus: true
+    )
+
+    if (status == 0) {
+        env.SYMBOLS_FOUND = 'true'
+        echo "Native symbols: ${env.SYMBOLS_PATH}"
+        return true
+    }
+
+    echo 'No native symbols.zip produced (androidCreateSymbols is Disabled).'
+    return false
+}
+
 def upsertAndroidBuildInfoCompressionMethod() {
     def compressionMethod = env.META_COMPRESSION_METHOD?.trim()
 

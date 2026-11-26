@@ -367,6 +367,8 @@ public static class BuildEntry
             OutputPath        = outputPath,
             BuildAppBundle = buildAppBundle,
             DevelopmentBuild = developmentBuild,
+            AndroidCreateSymbols =
+                GetEnvironmentVariable("ANDROID_CREATE_SYMBOLS"),
 
             Il2CppCodeGeneration =
                 GetEnvironmentVariable("IL2CPP_CODE_GENERATION"),
@@ -540,6 +542,8 @@ public static class BuildEntry
         EditorUserBuildSettings.buildAppBundle =
             configuration.BuildAppBundle;
 
+        ApplyAndroidCreateSymbols(configuration);
+
         ApplySizeOptimizationSettings(configuration);
 
         // Giữ Project Settings hiện tại nếu Jenkins không truyền giá trị.
@@ -582,6 +586,7 @@ public static class BuildEntry
         Log($"Android package version name: {configuration.AppVersion}");
         Log($"Android version code: {PlayerSettings.Android.bundleVersionCode}");
         Log($"Build App Bundle: {EditorUserBuildSettings.buildAppBundle}");
+        Log($"Android create symbols: {EditorUserBuildSettings.androidCreateSymbols}");
         Log($"Target architectures: {PlayerSettings.Android.targetArchitectures}");
 
         Log(
@@ -595,6 +600,44 @@ public static class BuildEntry
         Log($"Strip engine code: {PlayerSettings.stripEngineCode}");
         Log($"Minify release: {PlayerSettings.Android.minifyRelease}");
         Log($"Scripting define symbols: {GetAndroidScriptingDefineSymbols()}");
+    }
+
+    // androidCreateSymbols nằm trong EditorUserBuildSettings (Library/, riêng
+    // từng máy) nên không đi theo repo game. Bản store (AAB, không Development)
+    // mặc định Public để Unity sinh *.symbols.zip cạnh AAB, giải được stack
+    // native (libil2cpp/libunity) của Crashlytics/Play. ANDROID_CREATE_SYMBOLS
+    // (Disabled|None|Public|Debugging) ghi đè; APK/Development build không
+    // truyền thì giữ nguyên giá trị đang có như trước.
+    private static void ApplyAndroidCreateSymbols(BuildConfiguration configuration)
+    {
+        string requested = configuration.AndroidCreateSymbols?.Trim();
+        bool storeBuild =
+            configuration.BuildAppBundle && !configuration.DevelopmentBuild;
+
+        if (string.IsNullOrEmpty(requested))
+        {
+            if (storeBuild)
+            {
+                EditorUserBuildSettings.androidCreateSymbols =
+                    AndroidCreateSymbols.Public;
+            }
+            return;
+        }
+
+        if (string.Equals(requested, "None", StringComparison.OrdinalIgnoreCase))
+        {
+            requested = nameof(AndroidCreateSymbols.Disabled);
+        }
+
+        if (!Enum.TryParse(requested, true, out AndroidCreateSymbols value) ||
+            !Enum.IsDefined(typeof(AndroidCreateSymbols), value))
+        {
+            throw new ArgumentException(
+                "ANDROID_CREATE_SYMBOLS phải là Disabled, None, Public " +
+                $"hoặc Debugging (nhận được: '{requested}').");
+        }
+
+        EditorUserBuildSettings.androidCreateSymbols = value;
     }
 
     private static void ApplySizeOptimizationSettings(
@@ -1485,6 +1528,7 @@ public static class BuildEntry
         public string OutputPath            { get; set; }
         public bool   BuildAppBundle        { get; set; }
         public bool   DevelopmentBuild      { get; set; }
+        public string AndroidCreateSymbols  { get; set; }
 
         public string Il2CppCodeGeneration  { get; set; }
         public string ManagedStrippingLevel { get; set; }

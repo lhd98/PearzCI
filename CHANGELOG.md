@@ -2,6 +2,21 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.19.0] - 2026-11-26
+
+### Added
+
+- Android store builds (AAB without `DEVELOPMENT_BUILD`) now set
+  `EditorUserBuildSettings.androidCreateSymbols = Public` by default, so Unity
+  produces native symbols for Crashlytics/Play crash stacks. Optional
+  `ANDROID_CREATE_SYMBOLS` parameter (`Public`, `Debugging`, `Disabled`/`None`)
+  overrides it; APK and development builds keep the editor's current value
+  unless it is set.
+- The generated `*.symbols.zip` is renamed to
+  `<Name>_<version>_v<versionCode>-symbols.zip`, archived by Jenkins in
+  `Verify & Archive Artifact` and uploaded (optional, non-fatal) to the
+  version's Google Drive folder.
+
 ## [0.18.0] - 2026-11-16
 
 ### Added

@@ -12,11 +12,17 @@ def run(String buildTarget, String method) {
         sh '''
             set +e
 
-            for stale_file in "${METADATA_PATH:-}" "${MAPPING_PATH:-}" "${BUILD_INFO_PATH:-}"; do
+            for stale_file in "${METADATA_PATH:-}" "${MAPPING_PATH:-}" "${BUILD_INFO_PATH:-}" "${SYMBOLS_PATH:-}"; do
                 if [ -n "$stale_file" ]; then
                     rm -f "$stale_file"
                 fi
             done
+
+            # Unity đặt *.symbols.zip cạnh APK/AAB; xoá bản của build trước
+            # để không bị nhận nhầm là symbols của build này.
+            if [ "$PEARZ_UNITY_BUILD_TARGET" = "Android" ] && [ -n "${OUTPUT_PATH:-}" ]; then
+                rm -f "$(dirname "$OUTPUT_PATH")"/*symbols.zip
+            fi
 
             "$UNITY_EXE" \
                 -batchmode \
