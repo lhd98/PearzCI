@@ -203,8 +203,8 @@ Common optional parameters:
   `Debugging`, or `Disabled`/`None`. Sets Unity's
   `EditorUserBuildSettings.androidCreateSymbols`, which lives in the
   uncommitted `Library` folder. When empty, Android App Bundles without
-  `DEVELOPMENT_BUILD` use `Public` and other builds keep the editor's current
-  value. The `*.symbols.zip` Unity writes next to the APK/AAB is renamed to
+  `DEVELOPMENT_BUILD` use `Public` and other builds (APK, development) use
+  `Disabled`. The `*.symbols.zip` Unity writes next to the APK/AAB is renamed to
   `<Name>_<version>_v<versionCode>-symbols.zip`, archived in Jenkins and
   uploaded to the version's Drive folder, so native crash stacks
   (`libil2cpp.so`, `libunity.so`) can be resolved with `llvm-addr2line` or

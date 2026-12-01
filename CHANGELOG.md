@@ -2,6 +2,15 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.19.1] - 2026-12-01
+
+### Fixed
+
+- APK and development builds no longer produce and upload `symbols.zip`
+  just because an earlier AAB build left `androidCreateSymbols = Public` in
+  the workspace's `Library/`. With `ANDROID_CREATE_SYMBOLS` empty they now set
+  `Disabled` explicitly; set the parameter to get symbols for them.
+
 ## [0.19.0] - 2026-11-26
 
 ### Added

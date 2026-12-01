@@ -607,7 +607,7 @@ public static class BuildEntry
     // mặc định Public để Unity sinh *.symbols.zip cạnh AAB, giải được stack
     // native (libil2cpp/libunity) của Crashlytics/Play. ANDROID_CREATE_SYMBOLS
     // (Disabled|None|Public|Debugging) ghi đè; APK/Development build không
-    // truyền thì giữ nguyên giá trị đang có như trước.
+    // truyền thì Disabled (không kế thừa Public từ lần build AAB trước).
     private static void ApplyAndroidCreateSymbols(BuildConfiguration configuration)
     {
         string requested = configuration.AndroidCreateSymbols?.Trim();
@@ -616,11 +616,11 @@ public static class BuildEntry
 
         if (string.IsNullOrEmpty(requested))
         {
-            if (storeBuild)
-            {
-                EditorUserBuildSettings.androidCreateSymbols =
-                    AndroidCreateSymbols.Public;
-            }
+            // Đặt tường minh cả hai nhánh: giá trị lưu trong Library/ nên
+            // một lần build AAB (Public) sẽ dính sang các bản APK sau.
+            EditorUserBuildSettings.androidCreateSymbols = storeBuild
+                ? AndroidCreateSymbols.Public
+                : AndroidCreateSymbols.Disabled;
             return;
         }
 
