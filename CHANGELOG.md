@@ -2,6 +2,17 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.20.1] - 2026-12-07
+
+### Fixed
+
+- iOS archive failed with `Signing for "..." requires a development team` on
+  Swift Package targets when `IOS_DEVELOPMENT_TEAM` was empty. The Team ID now
+  falls back to `appleDeveloperTeamID` in the project's
+  `ProjectSettings.asset` (after `iosDevelopmentTeam` and the job parameter),
+  and the log names the source. This also applies to the team used to create a
+  profile for connected-device builds, ahead of the certificate's team.
+
 ## [0.20.0] - 2026-12-07
 
 ### Added

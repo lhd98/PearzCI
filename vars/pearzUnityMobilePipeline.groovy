@@ -754,7 +754,7 @@ def call(Map config = [:]) {
                 steps {
                     script {
                         def exportOptionsPath = pearzIos.exportOptionsPath(config)
-                        def developmentTeam = config.get('iosDevelopmentTeam', params.IOS_DEVELOPMENT_TEAM ?: '').toString().trim()
+                        def developmentTeam = pearzIos.developmentTeam(config)
                         def profileSpecifier = config.get('iosProvisioningProfileSpecifier', params.IOS_PROVISIONING_PROFILE_SPECIFIER ?: '').toString().trim()
                         def xcodeConfiguration = config.get('xcodeConfiguration', params.XCODE_CONFIGURATION ?: 'Release').toString().trim()
                         if (exportOptionsPath && !fileExists(exportOptionsPath)) {
@@ -903,7 +903,7 @@ def call(Map config = [:]) {
                             "IOS_PROFILE_SPECIFIER=${profileSpecifier}",
                             "IOS_DESTINATION_TIMEOUT=${destinationTimeout}",
                             // Chỉ dùng khi phải nhờ Xcode tự tạo profile.
-                            "IOS_DEVELOPMENT_TEAM=${config.get('iosDevelopmentTeam', params.IOS_DEVELOPMENT_TEAM ?: '').toString().trim()}"
+                            "IOS_DEVELOPMENT_TEAM=${pearzIos.developmentTeam(config)}"
                         ]) {
                             pearzScript.run('ios-device-install.sh')
                         }

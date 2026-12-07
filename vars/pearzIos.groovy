@@ -43,6 +43,33 @@ def readPlistValue(String key) {
     return value
 }
 
+// Team ID: config > tham số job > Player Settings của project. Cần truyền
+// DEVELOPMENT_TEAM trên dòng lệnh xcodebuild vì target của Swift Package
+// (Firebase...) không thừa hưởng team của Unity-iPhone.
+def developmentTeam(Map config) {
+    String team = config.get('iosDevelopmentTeam', '').toString().trim()
+    String source = 'config iosDevelopmentTeam'
+
+    if (!team) {
+        team = (params.IOS_DEVELOPMENT_TEAM ?: '').toString().trim()
+        source = 'parameter IOS_DEVELOPMENT_TEAM'
+    }
+    if (!team) {
+        def settingsPath =
+            "${env.UNITY_PROJECT_PATH}/ProjectSettings/ProjectSettings.asset"
+        if (fileExists(settingsPath)) {
+            def line = readFile(file: settingsPath, encoding: 'UTF-8')
+                .readLines()
+                .find { it.trim().startsWith('appleDeveloperTeamID:') }
+            team = line ? line.substring(line.indexOf(':') + 1).trim() : ''
+        }
+        source = 'ProjectSettings appleDeveloperTeamID'
+    }
+
+    echo(team ? "iOS Team ID ${team} (from ${source})" : 'iOS Team ID: not set')
+    return team
+}
+
 // altool chỉ nhận private key qua file có tên cố định AuthKey_<KeyID>.p8 nằm
 // trong ./private_keys, ~/private_keys, ~/.private_keys hoặc
 // ~/.appstoreconnect/private_keys. Nên phải chép credential ra đĩa; trap xoá

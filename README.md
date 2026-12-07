@@ -787,7 +787,7 @@ leave only the per-build toggles as job parameters:
 
 - String `IOS_BUILD_NUMBER` (for example `42`; when left empty, the Jenkins
   `BUILD_NUMBER` is used)
-- String `IOS_DEVELOPMENT_TEAM` (Apple Developer Team ID) — IPA export only
+- String `IOS_DEVELOPMENT_TEAM` (Apple Developer Team ID); when empty (and no `iosDevelopmentTeam` config), PearzCI uses `appleDeveloperTeamID` from the project's `ProjectSettings.asset`
 - String `IOS_PROVISIONING_PROFILE_SPECIFIER` (profile name; leave empty when
   the Xcode project is configured for automatic signing)
 - String `IOS_EXPORT_OPTIONS_PLIST_PATH` (absolute, readable path on the Mac)
@@ -895,7 +895,7 @@ when `IOS_BUILD_TO_DEVICE` is toggled.
 
 For a development-only device build, set `IOS_BUILD_TO_DEVICE=true` and build.
 PearzCI always uses the `Debug` configuration for device builds, and
-`IOS_DEVELOPMENT_TEAM` is not needed here (it applies only to IPA export).
+`IOS_DEVELOPMENT_TEAM` is not required here (it is only used if Xcode has to create a profile).
 Leave `IOS_DEVICE_UDID` empty to auto-detect the connected iPhone: the build
 reads `xcrun devicectl list devices` and, when exactly one wired, paired device
 is present, uses its UDID. It supports both the legacy CoreDevice JSON fields
