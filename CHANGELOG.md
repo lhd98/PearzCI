@@ -2,6 +2,17 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.20.0] - 2026-12-07
+
+### Added
+
+- Android and iOS builds call the game's optional
+  `Game.Editor.Pictures.PicturePackBuilder.TryBuildAllPacks()` before building
+  the player; `false` fails the build. Games without that type are unaffected.
+- `Upload Remote Content` now also runs for iOS (target `iOS`), including
+  device builds. Games with `tools/upload-remote-content.sh` that build iOS
+  need the `pearz-cdn-upload` credential and `rclone` on the Mac.
+
 ## [0.19.1] - 2026-12-01
 
 ### Fixed

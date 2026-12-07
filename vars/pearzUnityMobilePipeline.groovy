@@ -970,14 +970,15 @@ def call(Map config = [:]) {
             stage('Upload Remote Content') {
                 when {
                     expression {
-                        (isAndroid || isWebGL) &&
+                        (isAndroid || isIos || isWebGL) &&
                             fileExists('tools/upload-remote-content.sh')
                     }
                 }
                 options { timeout(time: 30, unit: 'MINUTES') }
                 steps {
                     script {
-                        String remoteContentTarget = isWebGL ? 'WebGL' : 'Android'
+                        String remoteContentTarget =
+                            isWebGL ? 'WebGL' : (isIos ? 'iOS' : 'Android')
                         // Credential 'pearz-cdn-upload': Username = R2 Access
                         // Key ID, Password = Secret.
                         withCredentials([

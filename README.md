@@ -617,20 +617,26 @@ pearzUnityMobilePipeline()
 
 ### Remote Addressables content (Cloudflare R2)
 
-For Android and WebGL builds, the `Upload Remote Content` stage runs right after
-`Verify & Archive Artifact` and before device install, Cloudflare Pages, Google
+For Android, iOS and WebGL builds, the `Upload Remote Content` stage runs after
+`Verify & Archive Artifact` (on iOS device builds that stage is skipped and the app is
+already installed by then) and before device install, Cloudflare Pages, Google
 Drive and Telegram. It is skipped unless the game repository contains
 `tools/upload-remote-content.sh` at its root, so other games are unaffected.
 
 To enable it for a game:
 
-1. Add `tools/upload-remote-content.sh <Android|WebGL>` to the game repository.
+1. Add `tools/upload-remote-content.sh <Android|iOS|WebGL>` to the game repository.
    It uploads `<UnityProject>/ServerData/<Target>/` (for example with rclone)
    and reads `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` from the environment.
 2. Create the Jenkins credential `pearz-cdn-upload` (Username with password:
    Username = R2 Access Key ID, Password = Secret).
 3. Enable **Build Addressables on Player Build** in the project's Addressable
    Asset Settings; PearzCI does not build Addressables content explicitly.
+
+Android and iOS builds also call
+`Game.Editor.Pictures.PicturePackBuilder.TryBuildAllPacks()` (`public static
+bool`) before building the player, when the game defines that type. Returning
+`false` fails the build.
 
 A failed upload fails the job before the build reaches testers.
 

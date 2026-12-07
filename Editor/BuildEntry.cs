@@ -54,6 +54,7 @@ public static class BuildEntry
             PrintConfiguration(configuration);
             PrepareOutputDirectory(configuration.OutputPath);
             ApplyAndroidSettings(configuration);
+            BuildGameContentPacks();
             ConfigureKeystore(configuration);
 
             // APK giữ versionName cố định = PlayerSettings.bundleVersion để
@@ -184,6 +185,7 @@ public static class BuildEntry
             configuration = ReadIosConfiguration();
             PrepareOutputFolder(configuration.OutputPath);
             ApplyIosSettings(configuration);
+            BuildGameContentPacks();
 
             string[] extraDefines = GetIosExtraScriptingDefines(configuration);
             Log(
@@ -301,6 +303,33 @@ public static class BuildEntry
             }
             throw;
         }
+    }
+
+    /// <summary>
+    /// Hook tuỳ chọn của game: build các pack nội dung Addressables cho target
+    /// đang chọn, trước khi build player. Gọi bằng reflection vì type chỉ có ở
+    /// một số game. Không gọi PictureContentCi.BuildPacks: trong batchmode nó
+    /// thoát Unity luôn.
+    /// </summary>
+    private static void BuildGameContentPacks()
+    {
+        const string typeName = "Game.Editor.Pictures.PicturePackBuilder";
+        const string methodName = "TryBuildAllPacks";
+
+        Type type = AppDomain.CurrentDomain.GetAssemblies()
+            .Select(assembly => assembly.GetType(typeName))
+            .FirstOrDefault(found => found != null);
+        if (type == null)
+            return;
+
+        var method = type.GetMethod(methodName, Type.EmptyTypes);
+        if (method == null || !method.IsStatic || method.ReturnType != typeof(bool))
+            throw new MissingMethodException(
+                $"{typeName} phải có public static bool {methodName}().");
+
+        Log($"Building content packs: {typeName}.{methodName}");
+        if (!(bool)method.Invoke(null, null))
+            throw new Exception("Build content pack thất bại, xem log phía trên.");
     }
 
     /// <summary>
