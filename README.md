@@ -416,7 +416,7 @@ trạng thái skipped. Pipeline gồm **11 stage**:
 | Prepare Build Variables | mọi build |
 | Validate Unity | mọi build — in tham số rồi kiểm tra Unity/Xcode |
 | Build Unity Android | Android |
-| Build Unity iOS | iOS — kèm dọn trùng dependency AppLovin SPM |
+| Build Unity iOS | iOS — kèm dọn trùng dependency AppLovin SPM (chỉ package lõi; adapter MAX qua SPM ⇒ fail, cần tắt `Google.IOSResolver.SwiftPackageManagerEnabled`) |
 | Archive and Export IPA | iOS, build IPA (không phải cắm máy) |
 | Build and Install on iOS Device | iOS, build cắm thẳng vào iPhone |
 | Verify & Archive Artifact | mọi build trừ iOS cắm máy — kèm đọc metadata |

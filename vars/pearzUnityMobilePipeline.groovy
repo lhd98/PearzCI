@@ -741,6 +741,9 @@ def call(Map config = [:]) {
                         // resources thay vì nhúng base64 vào Groovy — bản nhúng
                         // từng tồn tại hai bản lệch nhau một ký tự mà không ai
                         // đọc ra được, vì base64 thì mắt thường không diff nổi.
+                        // Chỉ gỡ package LÕI AppLovin-MAX-Swift-Package. Adapter qua
+                        // SPM (AppLovin-MAX-Swift-Package-<Network>, EDM4U >= 1.2.187)
+                        // thì script dừng build: gỡ chúng làm app mất toàn bộ mediation.
                         withEnv([
                             "PEARZ_APPLOVIN_SCRIPT=${pearzScript.resource('remove-applovin-spm.rb')}"
                         ]) {
@@ -765,7 +768,7 @@ def call(Map config = [:]) {
                                     echo 'ERROR: AppLovin Swift package reference remains after cleanup.'
                                     exit 1
                                 fi
-                                echo 'Removed duplicate AppLovin Swift Package Manager dependency; using CocoaPods AppLovinSDK.'
+                                echo 'Removed duplicate AppLovin core Swift package; using CocoaPods AppLovinSDK.'
                             '''
                         }
                     }

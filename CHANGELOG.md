@@ -2,6 +2,20 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.20.3] - 2026-12-11
+
+### Fixed
+
+- iOS builds silently lost every AppLovin MAX mediation adapter. With External
+  Dependency Manager 1.2.187 or newer, Swift Package Manager is on by default:
+  the adapters are added as `AppLovin-MAX-Swift-Package-<Network>` packages
+  instead of pods, and the AppLovin cleanup matched them by substring and
+  removed them all, so the app shipped with AppLovin only. The cleanup now
+  removes only the core `AppLovin-MAX-Swift-Package`; adapters added through
+  Swift Package Manager fail the build with the fix: set
+  `Google.IOSResolver.SwiftPackageManagerEnabled` to `False` in
+  `ProjectSettings/GvhProjectSettings.xml` so the adapters use CocoaPods.
+
 ## [0.20.2] - 2026-12-11
 
 ### Fixed
