@@ -2,6 +2,14 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.20.2] - 2026-12-11
+
+### Fixed
+
+- Checkout of large repositories (e.g. PBS) timed out after the Git plugin's
+  default 10 minutes. Clone/fetch, checkout and submodule updates now allow
+  60 minutes each; override with `gitTimeoutMinutes`.
+
 ## [0.20.1] - 2026-12-07
 
 ### Fixed

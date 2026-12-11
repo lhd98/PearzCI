@@ -91,6 +91,16 @@ def call(Map config = [:]) {
         ''
     ).toString().trim()
     def defaultGitBranch = config.get('gitBranch', 'master')
+    // Git plugin mặc định cho clone/fetch, checkout và submodule mỗi bước
+    // 10 phút; repository lớn (nhiều asset, LFS, submodule) clone lần đầu
+    // vượt mức đó. Một giá trị dùng chung cho cả ba bước.
+    def gitTimeoutMinutes = config.get('gitTimeoutMinutes', 60).toString().trim()
+    if (!(gitTimeoutMinutes ==~ /[1-9][0-9]*/)) {
+        throw new IllegalArgumentException(
+            'gitTimeoutMinutes must be a positive whole number of minutes.'
+        )
+    }
+    gitTimeoutMinutes = gitTimeoutMinutes.toInteger()
     def configuredRcloneExe = config.get(
         'rcloneExe',
         ''
@@ -296,15 +306,29 @@ def call(Map config = [:]) {
                             $class: 'GitSCM',
                             branches: [[name: branchSpec]],
                             doGenerateSubmoduleConfigurations: false,
-                            extensions: [[
-                                $class: 'SubmoduleOption',
-                                disableSubmodules: false,
-                                parentCredentials: true,
-                                recursiveSubmodules: true,
-                                reference: '',
-                                shallow: false,
-                                trackingSubmodules: false
-                            ]],
+                            extensions: [
+                                [
+                                    $class: 'CloneOption',
+                                    noTags: false,
+                                    shallow: false,
+                                    reference: '',
+                                    timeout: gitTimeoutMinutes
+                                ],
+                                [
+                                    $class: 'CheckoutOption',
+                                    timeout: gitTimeoutMinutes
+                                ],
+                                [
+                                    $class: 'SubmoduleOption',
+                                    disableSubmodules: false,
+                                    parentCredentials: true,
+                                    recursiveSubmodules: true,
+                                    reference: '',
+                                    shallow: false,
+                                    timeout: gitTimeoutMinutes,
+                                    trackingSubmodules: false
+                                ]
+                            ],
                             submoduleCfg: [],
                             userRemoteConfigs: [[
                                 credentialsId: repositoryCredentialsId,

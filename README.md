@@ -32,6 +32,10 @@ To use a different root, pass `workspaceRoot: '/absolute/path'` to
 workspaces remain untouched; the first build in the new location clones the
 repository and imports Unity assets again.
 
+Git clone/fetch, checkout and submodule updates each time out after 60
+minutes (the Git plugin default is 10, too short for a first clone of a
+large project). Change it with `gitTimeoutMinutes: 120`.
+
 ## Installation
 
 ### Unity Package Manager
