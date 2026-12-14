@@ -2,6 +2,18 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.20.4] - 2026-12-14
+
+### Fixed
+
+- iOS and WebGL builds renamed the app: the artifact name (product name with
+  filename-invalid characters such as `:` replaced by `_`) was passed to Unity
+  as `PRODUCT_NAME` and overwrote `PlayerSettings.productName`, so
+  `Picture Tile: Solitaire Blast` installed as `Picture Tile_ Solitaire Blast`.
+  Unity now receives the Jenkins `PRODUCT_NAME` parameter unchanged, and
+  nothing when it is empty (the project's productName is kept). Artifact file
+  names are unchanged.
+
 ## [0.20.3] - 2026-12-11
 
 ### Fixed

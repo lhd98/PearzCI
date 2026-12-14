@@ -415,6 +415,13 @@ def call(Map config = [:]) {
                         }
 
                         env.PEARZ_PRODUCT_NAME = outputName
+                        // Tên app truyền vào Unity (PlayerSettings.productName):
+                        // chỉ khi Jenkins điền PRODUCT_NAME, giữ nguyên ký tự.
+                        // Không dùng outputName: nó đã đổi ký tự cho tên file
+                        // (':' => '_'), ghi đè vào productName làm tên app
+                        // dưới icon iOS / tab WebGL bị sai. Trống => Unity giữ
+                        // productName của project.
+                        env.PEARZ_UNITY_PRODUCT_NAME = configuredProductName
                         env.PEARZ_PRODUCT_NAME_SOURCE = configuredProductName
                             ? 'Jenkins PRODUCT_NAME'
                             : 'Unity Project Settings productName'
@@ -710,7 +717,7 @@ def call(Map config = [:]) {
                             try {
                                 withEnv([
                                     "OUTPUT_PATH=${env.IOS_PROJECT_PATH}",
-                                    "PRODUCT_NAME=${env.PEARZ_PRODUCT_NAME ?: ''}",
+                                    "PRODUCT_NAME=${env.PEARZ_UNITY_PRODUCT_NAME ?: ''}",
                                     'BUNDLE_IDENTIFIER=',
                                     "SCRIPTING_DEFINE_SYMBOLS=${params.SCRIPTING_DEFINE_SYMBOLS ?: ''}",
                                     "APP_VERSION=${env.PEARZ_APP_VERSION}",

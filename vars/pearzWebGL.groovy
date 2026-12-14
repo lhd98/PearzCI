@@ -183,7 +183,8 @@ def buildUnity(Map web) {
         "APP_VERSION=${env.PEARZ_APP_VERSION}",
         "CI_BUILD_NUMBER=${env.ARTIFACT_BUILD_NUMBER}",
         "DEVELOPMENT_BUILD=${params.DEVELOPMENT_BUILD ?: false}",
-        "PRODUCT_NAME=${env.PEARZ_PRODUCT_NAME ?: ''}"
+        // Tên app gốc (không phải tên file đã đổi ký tự) — xem PEARZ_UNITY_PRODUCT_NAME.
+        "PRODUCT_NAME=${env.PEARZ_UNITY_PRODUCT_NAME ?: ''}"
     ]) {
         pearzUnity.run('WebGL', 'BuildWebGL')
     }
