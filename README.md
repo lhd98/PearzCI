@@ -200,7 +200,8 @@ Common optional parameters:
 - Choice `IL2CPP_CODE_GENERATION`: `OptimizeSize` or `OptimizeSpeed`
 - Choice `MANAGED_STRIPPING_LEVEL`: `Low`, `Medium`, or `High`
 - Boolean `STRIP_ENGINE_CODE`, `MINIFY_RELEASE`, `BUILD_APP_BUNDLE`,
-  `DEVELOPMENT_BUILD`, `CLEAN_WORKSPACE`, `SEND_NOTIFICATIONS`,
+  `DEVELOPMENT_BUILD`, `CLEAN_WORKSPACE`, `CLEAN_ADDRESSABLES`,
+  `SEND_NOTIFICATIONS`,
   `TELEGRAM_SILENT`, `PROFILE_GRADLE`, and `ANDROID_INSTALL_TO_DEVICE`
 - String `ANDROID_DEVICE_SERIAL`
 - Optional Choice `ANDROID_CREATE_SYMBOLS`: empty (default), `Public`,
@@ -233,6 +234,15 @@ is never used as the app artifact name.
 của riêng Jenkins job trước bước checkout rồi tải lại project từ Git. Dùng tuỳ
 chọn này khi Unity/Package cache hoặc `ProjectSettings` còn trạng thái từ build
 trước; không bật nếu cần giữ file cục bộ chưa được commit trong workspace.
+
+`CLEAN_ADDRESSABLES` mặc định là `false` (job không khai tham số này cũng coi là
+`false`). Khi bật, build Android và iOS bỏ cache Addressables trước khi build
+content pack và player: gọi `AddressableAssetSettings.CleanPlayerContent()`,
+`BuildCache.PurgeCache(false)` của Scriptable Build Pipeline và xoá
+`Library/com.unity.addressables`; log có tag `[CleanAddressables]`. Game không có
+Addressables thì bước này được bỏ qua. Dùng khi APK/IPA vẫn mang nội dung cũ
+dù asset đã đổi (ví dụ đổi PNG mà giữ GUID). Nhẹ hơn `CLEAN_WORKSPACE`: giữ
+`Library/` còn lại và cache Gradle, nhưng build Addressables lâu hơn bình thường.
 
 `SEND_NOTIFICATIONS` mặc định là `true`. Tắt nó để bỏ qua toàn bộ thông báo
 sau build (hiện tại là Telegram); cờ này cũng áp dụng cho Discord, Lark hoặc

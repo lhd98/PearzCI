@@ -660,6 +660,8 @@ def call(Map config = [:]) {
                             "DEVELOPMENT_BUILD=${params.DEVELOPMENT_BUILD ?: false}",
                             // Trống = mặc định (Public cho AAB không Development).
                             "ANDROID_CREATE_SYMBOLS=${params.ANDROID_CREATE_SYMBOLS ?: ''}",
+                            // Job không khai tham số thì null -> false (giữ cache).
+                            "CLEAN_ADDRESSABLES=${params.CLEAN_ADDRESSABLES?.toString()?.toBoolean() ?: false}",
                             // Bundle ID is always sourced from Unity Project Settings.
                             'BUNDLE_IDENTIFIER='
                         ]) {
@@ -728,6 +730,7 @@ def call(Map config = [:]) {
                                     "PEARZ_STORE_BUILD=${iosStoreBuild}",
                                     "IL2CPP_CODE_GENERATION=${params.IL2CPP_CODE_GENERATION ?: ''}",
                                     "MANAGED_STRIPPING_LEVEL=${params.MANAGED_STRIPPING_LEVEL ?: ''}",
+                                    "CLEAN_ADDRESSABLES=${params.CLEAN_ADDRESSABLES?.toString()?.toBoolean() ?: false}",
                                     // Job không khai tham số này thì params trả null;
                                     // nội suy thẳng sẽ thành chuỗi "null" và BuildEntry
                                     // từ chối. Rỗng = giữ Project Settings.

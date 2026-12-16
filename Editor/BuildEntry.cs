@@ -54,6 +54,7 @@ public static class BuildEntry
             PrintConfiguration(configuration);
             PrepareOutputDirectory(configuration.OutputPath);
             ApplyAndroidSettings(configuration);
+            CleanAddressablesIfRequested();
             BuildGameContentPacks();
             ConfigureKeystore(configuration);
 
@@ -185,6 +186,7 @@ public static class BuildEntry
             configuration = ReadIosConfiguration();
             PrepareOutputFolder(configuration.OutputPath);
             ApplyIosSettings(configuration);
+            CleanAddressablesIfRequested();
             BuildGameContentPacks();
 
             string[] extraDefines = GetIosExtraScriptingDefines(configuration);
@@ -303,6 +305,77 @@ public static class BuildEntry
             }
             throw;
         }
+    }
+
+    /// <summary>
+    /// CLEAN_ADDRESSABLES=true: bỏ cache Addressables/SBP để bundle được build
+    /// lại từ đầu (ví dụ đổi nội dung PNG mà giữ GUID). Tắt thì không làm gì.
+    /// Gọi bằng reflection vì không phải game nào cũng có Addressables.
+    /// </summary>
+    private static void CleanAddressablesIfRequested()
+    {
+        const string tag = "[CleanAddressables]";
+        if (!GetBooleanEnvironmentVariable("CLEAN_ADDRESSABLES", false))
+            return;
+
+        Log($"{tag} CLEAN_ADDRESSABLES is enabled.");
+
+        Type settingsType = FindType(
+            "UnityEditor.AddressableAssets.Settings.AddressableAssetSettings");
+        if (settingsType == null)
+        {
+            Log($"{tag} Addressables package not found; skipping clean.");
+            return;
+        }
+
+        var cleanMethod = settingsType.GetMethod(
+            "CleanPlayerContent",
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static,
+            null,
+            new[] { FindType("UnityEditor.AddressableAssets.Build.IDataBuilder") },
+            null);
+        if (cleanMethod == null)
+            throw new MissingMethodException(settingsType.FullName, "CleanPlayerContent");
+        Log($"{tag} AddressableAssetSettings.CleanPlayerContent(null)");
+        cleanMethod.Invoke(null, new object[] { null });
+
+        Type buildCacheType = FindType("UnityEditor.Build.Pipeline.Utilities.BuildCache");
+        var purgeMethod = buildCacheType?.GetMethod(
+            "PurgeCache",
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static,
+            null,
+            new[] { typeof(bool) },
+            null);
+        if (purgeMethod == null)
+        {
+            Log($"{tag} Scriptable Build Pipeline BuildCache.PurgeCache(bool) not found; skipping.");
+        }
+        else
+        {
+            Log($"{tag} BuildCache.PurgeCache(false)");
+            purgeMethod.Invoke(null, new object[] { false });
+        }
+
+        string addressablesLibrary = Path.Combine(
+            GetProjectPath(), "Library", "com.unity.addressables");
+        if (Directory.Exists(addressablesLibrary))
+        {
+            Log($"{tag} Deleting {addressablesLibrary}");
+            Directory.Delete(addressablesLibrary, true);
+        }
+        else
+        {
+            Log($"{tag} {addressablesLibrary} does not exist; nothing to delete.");
+        }
+
+        Log($"{tag} Done.");
+    }
+
+    private static Type FindType(string fullName)
+    {
+        return AppDomain.CurrentDomain.GetAssemblies()
+            .Select(assembly => assembly.GetType(fullName))
+            .FirstOrDefault(found => found != null);
     }
 
     /// <summary>

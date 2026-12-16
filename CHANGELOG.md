@@ -2,6 +2,20 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.21.0] - 2026-12-16
+
+### Added
+
+- Boolean job parameter `CLEAN_ADDRESSABLES` (default `false`). When enabled,
+  Android and iOS builds clean Addressables before the game's content packs
+  and the player are built: `AddressableAssetSettings.CleanPlayerContent()`,
+  Scriptable Build Pipeline `BuildCache.PurgeCache(false)`, and deleting
+  `Library/com.unity.addressables`, logged with `[CleanAddressables]`. The
+  workspace `Library/` is kept between builds, so bundles could keep old
+  content after an asset changed without a GUID change. Projects without
+  Addressables skip the step. Nothing changes when the parameter is off or
+  not declared.
+
 ## [0.20.4] - 2026-12-14
 
 ### Fixed
