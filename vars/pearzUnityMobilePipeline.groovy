@@ -302,6 +302,25 @@ def call(Map config = [:]) {
                             fi
                         '''
 
+                        // Unity trên máy build ghi lại .meta (vd. asset demo của
+                        // Feel/Toony Colors) bên trong submodule; lần sau submodule
+                        // đổi commit thì `submodule update` của Git plugin chết ở
+                        // "Your local changes ... would be overwritten by
+                        // checkout". Repo chính không bị vì plugin checkout -f.
+                        // Dọn từng submodule đã init về đúng HEAD của nó trước khi
+                        // checkout. `git clean` không có -x: giữ file bị ignore
+                        // (cache, Library/ nếu có). Repo chính không bị đụng tới.
+                        // Lỗi ở đây chỉ cảnh báo; checkout bên dưới vẫn báo lỗi
+                        // thật nếu submodule hỏng.
+                        sh '''
+                            if [ -f .gitmodules ] && { [ -d .git ] || [ -f .git ]; }; then
+                                echo "Discarding local changes in initialized submodules before checkout."
+                                git submodule foreach --quiet --recursive \
+                                    'git reset --hard --quiet && git clean -fd --quiet' \
+                                    || echo "WARNING: could not clean submodules; checkout may fail."
+                            fi
+                        '''
+
                         checkout([
                             $class: 'GitSCM',
                             branches: [[name: branchSpec]],

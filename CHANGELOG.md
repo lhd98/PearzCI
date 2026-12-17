@@ -2,6 +2,18 @@
 
 All notable changes to this package are documented in this file.
 
+## [0.21.1] - 2026-12-17
+
+### Fixed
+
+- Checkout failed with `Your local changes to the following files would be
+  overwritten by checkout` when a submodule moved to a new commit: Unity on the
+  build machine had rewritten tracked `.meta` files inside the submodule (e.g.
+  Feel/NiceVibrations and Toony Colors Pro demo assets). Before checkout, every
+  initialized submodule is now reset to its own HEAD (`git reset --hard`) and
+  its untracked files removed (`git clean -fd`). Ignored files are kept, and
+  the main repository, including Unity's `Library/`, is not touched.
+
 ## [0.21.0] - 2026-12-16
 
 ### Added

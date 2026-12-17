@@ -500,6 +500,13 @@ Unity validation and Android build, artifact verification and archiving,
 Google Drive upload and verification, public-link creation, Telegram
 notification, and build-output cleanup.
 
+Before checkout, local changes inside submodules are discarded: each
+initialized submodule is reset to its HEAD and its untracked (not ignored)
+files are removed, so `.meta` files Unity rewrote on the build machine cannot
+block the next submodule update. Do not edit files inside submodules in the
+CI workspace; they are lost on the next build. The main repository is not
+cleaned, so `Library/` is kept (use `CLEAN_WORKSPACE` for a full reset).
+
 ### Build metadata and Telegram notification
 
 Unity writes `Builds/Android/build-metadata.json` after every Android build,
